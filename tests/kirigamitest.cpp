@@ -14,6 +14,7 @@ class KirigamiTest : public QObject
 
 private Q_SLOTS:
     void aboutDataFillsInWhatTheApplicationsShare();
+    void aPortListsTheEarlierAuthorsFirst();
     void taskProgressNamesTheDesktopEntry_data();
     void taskProgressNamesTheDesktopEntry();
     void taskProgressStaysWithinZeroAndOne();
@@ -40,6 +41,27 @@ void KirigamiTest::aboutDataFillsInWhatTheApplicationsShare()
     QCOMPARE(about.authors().size(), 1);
     QCOMPARE(about.authors().first().name(), u"Pascal Klose"_s);
     QCOMPARE(about.licenses().first().key(), KAboutLicense::MIT);
+}
+
+void KirigamiTest::aPortListsTheEarlierAuthorsFirst()
+{
+    const KAboutData about = Istar::Kirigami::aboutData(
+        {
+            .componentName = u"istar-port"_s,
+            .displayName = u"Port"_s,
+            .version = u"0.1.0"_s,
+            .shortDescription = u"A port"_s,
+            .licence = KAboutLicense::GPL_V3,
+            .repository = u"istar-port"_s,
+            .copyrightStatement = u"© 2019 Someone Else, © 2026 Pascal Klose"_s,
+        },
+        {KAboutPerson(u"Someone Else"_s, u"Original"_s)}, u"Qt and Kirigami port"_s);
+
+    QCOMPARE(about.authors().size(), 2);
+    QCOMPARE(about.authors().at(0).name(), u"Someone Else"_s);
+    QCOMPARE(about.authors().at(0).task(), u"Original"_s);
+    QCOMPARE(about.authors().at(1).name(), u"Pascal Klose"_s);
+    QCOMPARE(about.authors().at(1).task(), u"Qt and Kirigami port"_s);
 }
 
 void KirigamiTest::taskProgressNamesTheDesktopEntry_data()

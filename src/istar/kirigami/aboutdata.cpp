@@ -15,14 +15,19 @@ namespace Istar::Kirigami
         constexpr auto GitHubOrganisation = "https://github.com/Istarlabs/"_L1;
     } // namespace
 
-    KAboutData aboutData(const AboutInfo& info)
+    KAboutData aboutData(const AboutInfo& info, const QList<KAboutPerson>& earlierAuthors, const QString& authorTask)
     {
         const QString homepage = GitHubOrganisation + info.repository;
 
         KAboutData about(info.componentName, info.displayName, info.version, info.shortDescription, info.licence,
                          info.copyrightStatement);
 
-        about.addAuthor(Author, {}, AuthorEmail, homepage);
+        for (const KAboutPerson& person : earlierAuthors)
+        {
+            about.addAuthor(person);
+        }
+
+        about.addAuthor(Author, authorTask, AuthorEmail, homepage);
         about.setHomepage(homepage);
         about.setOrganizationDomain(OrganisationDomain);
         about.setBugAddress((homepage + u"/issues"_s).toUtf8());
