@@ -36,6 +36,7 @@ private Q_SLOTS:
     void aFixedFieldWithoutZeroIsReadWhole();
     void runningPastTheEndFailsAndStaysFailed();
     void aLengthBeyondTheDataFails();
+    void aCallerCanFailTheReader();
     void negativeCountsFail();
 };
 
@@ -114,6 +115,17 @@ void ByteReaderTest::aLengthBeyondTheDataFails()
     Istar::ByteReader reader(data);
 
     QCOMPARE(reader.readPrefixedUtf8<quint32>(), QString());
+    QVERIFY(reader.failed());
+}
+
+void ByteReaderTest::aCallerCanFailTheReader()
+{
+    const QByteArray data = littleEndian<quint32>(1) + littleEndian<quint32>(2);
+    Istar::ByteReader reader(data);
+
+    QCOMPARE(reader.read<quint32>(), 1U);
+    reader.fail();
+    QCOMPARE(reader.read<quint32>(), 0U);
     QVERIFY(reader.failed());
 }
 

@@ -57,6 +57,13 @@ namespace Istar
             return m_data.size() - m_position;
         }
 
+        /// Marks the reader failed although the bytes were there: a value that no intact record holds. Every read
+        /// after this fails, as after running past the end.
+        void fail()
+        {
+            m_failed = true;
+        }
+
         template <ReadableNumber T>
         T read()
         {
