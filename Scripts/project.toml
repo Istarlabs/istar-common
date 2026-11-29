@@ -1,0 +1,20 @@
+# What this project differs by. Everything else lives in the shared devscripts checkout.
+name = "istar-common"
+env_prefix = "ISTAR_COMMON"
+
+# A library: there is no program to run, the tests are what `cpp.py verify` runs.
+[cpp]
+build_dir = "build"
+build_type = "RelWithDebInfo"
+# The byte reader takes data from outside: `verify` also runs the tests under ASan and UBSan (a second build).
+sanitize = true
+
+# Every Istarlabs project may use it, whatever its own licence: the MIT applications, the LGPL data libraries
+# and the GPL applications.
+[spdx]
+holder = "Pascal Klose"
+licence = "MIT"
+
+[repo]
+main_branch = "master"
+ci = false
