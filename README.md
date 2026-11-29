@@ -11,6 +11,8 @@ every one of them.
 | Target | Needs | Holds |
 | --- | --- | --- |
 | `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early |
+| `Istar::Kirigami` | Qt Gui/Quick/DBus, KF6 CoreAddons and WindowSystem | What the Kirigami applications set up alike: the Quick Controls style, Vulkan, raising the window on Wayland, the About data, the progress bar on the task in the panel |
+| `cmake/IstarProject.cmake` | CMake, ECM | `istar_git_version()` (the git height as third version number) and `istar_kde_defaults()` (ECM, KDE settings, C++26) |
 
 ## Using it
 
@@ -29,6 +31,47 @@ target_link_libraries(your-target PRIVATE Istar::Core)
 ```
 
 It needs Qt 6.8 or newer (Core) and a C++20 compiler. Fedora: `sudo dnf install cmake gcc-c++ qt6-qtbase-devel`.
+
+### A Kirigami application
+
+`Istar::Kirigami` is built only when the project asks for it, so a data library that adds istar-common needs no KDE
+Frameworks. An application asks before it adds the directory - and before a library that adds it as well, since only
+the first add counts:
+
+```cmake
+project(istar-example VERSION 0.1 LANGUAGES CXX)
+
+include(external/istar-common/cmake/IstarProject.cmake)
+istar_git_version()                    # 0.1.<commits since the line above changed>
+istar_kde_defaults(${KF_MIN_VERSION})  # ECM, KDEInstallDirs, KDECMakeSettings, KDECompilerSettings, C++26
+
+set(ISTAR_COMMON_KIRIGAMI ON)
+add_subdirectory(external/istar-common)
+add_subdirectory(external/istar-truckdata)  # adds no second copy
+
+target_link_libraries(istar-example PRIVATE Istar::Kirigami)
+```
+
+```cpp
+#include <istar/kirigami/aboutdata.h>
+#include <istar/kirigami/application.h>
+#include <istar/kirigami/taskprogress.h>
+
+Istar::Kirigami::setupQuickStyle();   // org.kde.desktop, org.kde.breeze on Android
+Istar::Kirigami::preferVulkan();      // unless QSG_RHI_BACKEND says otherwise
+
+KAboutData about = Istar::Kirigami::aboutData({.componentName = u"istar-example"_s,
+                                               .displayName = i18n("Example"),
+                                               .version = QStringLiteral(EXAMPLE_VERSION),
+                                               .shortDescription = i18n("What it does"),
+                                               .licence = KAboutLicense::GPL_V3,
+                                               .repository = u"istar-example"_s,
+                                               .copyrightStatement = i18n("© 2026 Pascal Klose")});
+KAboutData::setApplicationData(about);
+
+Istar::Kirigami::raiseWindow(window, token);                                   // not on Android
+Istar::Kirigami::publishTaskProgress(u"net.kurokyuu.istar-example"_s, 0.4, true);  // not on Android
+```
 
 ### `Istar::ByteReader`
 

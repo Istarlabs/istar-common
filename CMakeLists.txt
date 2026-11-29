@@ -30,6 +30,40 @@ target_sources(istar-core INTERFACE FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_S
 target_compile_features(istar-core INTERFACE cxx_std_20)
 target_link_libraries(istar-core INTERFACE Qt6::Core)
 
+# What the Kirigami applications set up alike. Off unless asked for, so a data library that adds istar-common does
+# not need KDE Frameworks: an application sets ISTAR_COMMON_KIRIGAMI before it adds this directory - and before any
+# library that adds it too, since only the first add counts.
+option(ISTAR_COMMON_KIRIGAMI "Build Istar::Kirigami" ${PROJECT_IS_TOP_LEVEL})
+
+if(ISTAR_COMMON_KIRIGAMI)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickControls2)
+    find_package(KF6CoreAddons 6.0 REQUIRED)
+
+    add_library(istar-kirigami STATIC
+        src/istar/kirigami/aboutdata.cpp
+        src/istar/kirigami/aboutdata.h
+        src/istar/kirigami/application.cpp
+        src/istar/kirigami/application.h
+    )
+    add_library(Istar::Kirigami ALIAS istar-kirigami)
+
+    target_include_directories(istar-kirigami PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(istar-kirigami PUBLIC Qt6::Gui KF6::CoreAddons PRIVATE Qt6::Quick Qt6::QuickControls2)
+    set_target_properties(istar-kirigami PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # The session bus and the window manager's activation do not exist on Android.
+    if(NOT ANDROID)
+        find_package(Qt6 6.8 REQUIRED COMPONENTS DBus)
+        find_package(KF6WindowSystem 6.0 REQUIRED)
+
+        target_sources(istar-kirigami PRIVATE
+            src/istar/kirigami/taskprogress.cpp
+            src/istar/kirigami/taskprogress.h
+        )
+        target_link_libraries(istar-kirigami PUBLIC Qt6::DBus PRIVATE KF6::WindowSystem)
+    endif()
+endif()
+
 # The tests come with the library on its own, not when a project adds it with add_subdirectory().
 option(ISTAR_COMMON_TESTS "Build the tests of istar-common" ${PROJECT_IS_TOP_LEVEL})
 
