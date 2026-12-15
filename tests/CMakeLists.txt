@@ -3,7 +3,7 @@
 
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
-foreach(test bytereadertest)
+foreach(test bytereadertest byteunitconvertertest)
     add_executable(${test} ${test}.cpp)
     set_target_properties(${test} PROPERTIES AUTOMOC ON)
     target_link_libraries(${test} PRIVATE Istar::Core Qt6::Test)

@@ -10,7 +10,7 @@ every one of them.
 
 | Target | Needs | Holds |
 | --- | --- | --- |
-| `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early |
+| `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early; `Istar::ByteUnitConverter`: sizes in decimal and binary units, as text and out of text |
 | `Istar::Kirigami` | Qt Gui/Quick/DBus, KF6 CoreAddons and WindowSystem | What the Kirigami applications set up alike: the Quick Controls style, Vulkan, raising the window on Wayland, the About data, the progress bar on the task in the panel |
 | `cmake/IstarProject.cmake` | CMake, ECM | `istar_git_version()` (the git height as third version number) and `istar_kde_defaults()` (ECM, KDE settings, C++26) |
 
@@ -93,6 +93,23 @@ if (reader.failed())
 
 A read that would run past the end returns a zero value and marks the reader failed, and so does every read after
 it - a whole record is read, then checked once.
+
+### `Istar::ByteUnitConverter`
+
+```cpp
+#include <istar/core/byteunitconverter.h>
+
+using Istar::ByteUnitConverter;
+
+ByteUnitConverter::fromMegabytes(1500).toString();     // "1.50 GB"
+ByteUnitConverter::fromMebibytes(1536).toString(true); // "1.50 GiB"
+
+const auto limit = ByteUnitConverter::parse(u"1.5 GiB");         // std::optional, empty when it is not a size
+const auto typed = ByteUnitConverter::parse(u"1,5 GB", QLocale()); // what a user typed, in the user's locale
+```
+
+A size is a `qint64` of bytes. `parse()` refuses what does not fit; the factories, `+` and `*` do not check for an
+overflow.
 
 ## Building on its own
 

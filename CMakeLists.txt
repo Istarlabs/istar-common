@@ -25,6 +25,7 @@ add_library(Istar::Core ALIAS istar-core)
 
 target_sources(istar-core INTERFACE FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src FILES
     src/istar/core/bytereader.h
+    src/istar/core/byteunitconverter.h
 )
 # Concepts.
 target_compile_features(istar-core INTERFACE cxx_std_20)
