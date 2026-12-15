@@ -7,6 +7,7 @@
 #include <QLocale>
 #include <QString>
 #include <QStringView>
+#include <QtAssert>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -85,8 +86,7 @@ namespace Istar
 
         static constexpr ByteUnitConverter fromUnit(qint64 value, ByteUnitSizeType type)
         {
-            // TODO: 0 is not good but to lazy currently
-            return fromBytes(value * factor(type).value_or(0));
+            return fromBytes(value * factor(type));
         }
 
         static constexpr ByteUnitConverter fromKilobytes(qint64 value)
@@ -162,9 +162,9 @@ namespace Istar
 
         [[nodiscard]] QString format(ByteUnitSizeType unit, int decimals = 2) const
         {
-            const double value = static_cast<double>(totalBytes) / static_cast<double>(factor(unit).value_or(1));
+            const double value = static_cast<double>(totalBytes) / static_cast<double>(factor(unit));
 
-            return QString::number(value, 'f', decimals) + u' ' + symbol(unit).value_or("B"_L1);
+            return QString::number(value, 'f', decimals) + u' ' + symbol(unit);
         }
 
         /// In the largest unit that fits, with two decimals: "1.50 GB", or "1.40 GiB" in binary units.
@@ -198,7 +198,7 @@ namespace Istar
 
             bool isNumber = false;
             const double value = locale.toDouble(number.trimmed(), &isNumber);
-            const double total = value * static_cast<double>(factor(*unit).value_or(0));
+            const double total = value * static_cast<double>(factor(*unit));
 
             // 2^63 is the first double past qint64; its maximum itself has no exact double.
             if (!isNumber || std::isnan(total) || total < 0.0 || total >= 0x1p63)
@@ -219,47 +219,75 @@ namespace Istar
             ByteUnitSizeType::Gigabyte, ByteUnitSizeType::Megabyte, ByteUnitSizeType::Kilobyte,
             ByteUnitSizeType::Byte};
 
-        constexpr static std::array<std::pair<ByteUnitSizeType, qint64>, 13> unitDictionary{
-            {{ByteUnitSizeType::Byte, qint64{1}},
-             // decimal units (1000-based)
-             {ByteUnitSizeType::Kilobyte, qint64{1'000}},
-             {ByteUnitSizeType::Megabyte, qint64{1'000'000}},
-             {ByteUnitSizeType::Gigabyte, qint64{1'000'000'000}},
-             {ByteUnitSizeType::Terabyte, qint64{1'000'000'000'000}},
-             {ByteUnitSizeType::Petabyte, qint64{1'000'000'000'000'000}},
-             {ByteUnitSizeType::Exabyte, qint64{1'000'000'000'000'000'000}},
-             // binary units (1024-based)
-             {ByteUnitSizeType::Kibibyte, qint64{1024}},
-             {ByteUnitSizeType::Mebibyte, qint64{1'048'576}},
-             {ByteUnitSizeType::Gibibyte, qint64{1'073'741'824}},
-             {ByteUnitSizeType::Tebibyte, qint64{1'099'511'627'776}},
-             {ByteUnitSizeType::Pebibyte, qint64{1'125'899'906'842'624}},
-             {ByteUnitSizeType::Exbibyte, qint64{1'152'921'504'606'846'976}}}};
-
-        constexpr static std::optional<qint64> factor(ByteUnitSizeType key) noexcept
+        /// How many bytes one of the unit is.
+        constexpr static qint64 factor(ByteUnitSizeType unit) noexcept
         {
-            for (const auto& [k, v] : unitDictionary)
+            switch (unit)
             {
-                if (k == key)
-                {
-                    return v;
-                }
+                case ByteUnitSizeType::Byte:
+                    return 1;
+                case ByteUnitSizeType::Kilobyte:
+                    return 1'000;
+                case ByteUnitSizeType::Megabyte:
+                    return 1'000'000;
+                case ByteUnitSizeType::Gigabyte:
+                    return 1'000'000'000;
+                case ByteUnitSizeType::Terabyte:
+                    return 1'000'000'000'000;
+                case ByteUnitSizeType::Petabyte:
+                    return 1'000'000'000'000'000;
+                case ByteUnitSizeType::Exabyte:
+                    return 1'000'000'000'000'000'000;
+                case ByteUnitSizeType::Kibibyte:
+                    return 1'024;
+                case ByteUnitSizeType::Mebibyte:
+                    return 1'048'576;
+                case ByteUnitSizeType::Gibibyte:
+                    return 1'073'741'824;
+                case ByteUnitSizeType::Tebibyte:
+                    return 1'099'511'627'776;
+                case ByteUnitSizeType::Pebibyte:
+                    return 1'125'899'906'842'624;
+                case ByteUnitSizeType::Exbibyte:
+                    return 1'152'921'504'606'846'976;
             }
 
-            return std::nullopt;
+            Q_UNREACHABLE_RETURN(0);
         }
 
-        constexpr static std::optional<QLatin1StringView> symbol(ByteUnitSizeType key) noexcept
+        constexpr static QLatin1StringView symbol(ByteUnitSizeType unit) noexcept
         {
-            for (const auto& [k, v] : units)
+            switch (unit)
             {
-                if (k == key)
-                {
-                    return v;
-                }
+                case ByteUnitSizeType::Byte:
+                    return "B"_L1;
+                case ByteUnitSizeType::Kilobyte:
+                    return "KB"_L1;
+                case ByteUnitSizeType::Megabyte:
+                    return "MB"_L1;
+                case ByteUnitSizeType::Gigabyte:
+                    return "GB"_L1;
+                case ByteUnitSizeType::Terabyte:
+                    return "TB"_L1;
+                case ByteUnitSizeType::Petabyte:
+                    return "PB"_L1;
+                case ByteUnitSizeType::Exabyte:
+                    return "EB"_L1;
+                case ByteUnitSizeType::Kibibyte:
+                    return "KiB"_L1;
+                case ByteUnitSizeType::Mebibyte:
+                    return "MiB"_L1;
+                case ByteUnitSizeType::Gibibyte:
+                    return "GiB"_L1;
+                case ByteUnitSizeType::Tebibyte:
+                    return "TiB"_L1;
+                case ByteUnitSizeType::Pebibyte:
+                    return "PiB"_L1;
+                case ByteUnitSizeType::Exbibyte:
+                    return "EiB"_L1;
             }
 
-            return std::nullopt;
+            Q_UNREACHABLE_RETURN({});
         }
 
         /// Ignores case: "MB", "mb" and "Mb" are all megabytes.
@@ -275,23 +303,6 @@ namespace Istar
 
             return std::nullopt;
         }
-
-        constexpr static std::array<std::pair<ByteUnitSizeType, QLatin1StringView>, 13> units{{
-            {ByteUnitSizeType::Byte, "B"_L1},
-            {ByteUnitSizeType::Kilobyte, "KB"_L1},
-            {ByteUnitSizeType::Megabyte, "MB"_L1},
-            {ByteUnitSizeType::Gigabyte, "GB"_L1},
-            {ByteUnitSizeType::Terabyte, "TB"_L1},
-            {ByteUnitSizeType::Petabyte, "PB"_L1},
-            {ByteUnitSizeType::Exabyte, "EB"_L1},
-
-            {ByteUnitSizeType::Kibibyte, "KiB"_L1},
-            {ByteUnitSizeType::Mebibyte, "MiB"_L1},
-            {ByteUnitSizeType::Gibibyte, "GiB"_L1},
-            {ByteUnitSizeType::Tebibyte, "TiB"_L1},
-            {ByteUnitSizeType::Pebibyte, "PiB"_L1},
-            {ByteUnitSizeType::Exbibyte, "EiB"_L1},
-        }};
 
         constexpr static std::array<std::pair<QLatin1StringView, ByteUnitSizeType>, 21> unitSymbols{
             {{"B"_L1, ByteUnitSizeType::Byte},       {"BYTE"_L1, ByteUnitSizeType::Byte},
