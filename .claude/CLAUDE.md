@@ -21,6 +21,7 @@ Claude Code asks once per project whether these files outside the repository may
   pulling in KDE Frameworks. Anything that needs KF6 or Qt Quick goes into a target of its own.
 - **It is added twice.** wheelstar gets it directly and through istar-truckdata, so every consumer adds it under
   `if(NOT TARGET Istar::Core)`, and the library must never assume it is the top-level project.
-- **Something goes in once two projects need it.** Not for one project, not speculatively.
+- **What goes in: something Qt and KDE Frameworks do not already do, small and self-contained, with tests.** It
+  does not need two users first. A second name for a Qt or KDE function stays out.
 - Namespaces follow the folders: `src/istar/core/` is `Istar`, a Kirigami part would be `Istar::Kirigami` in
   `src/istar/kirigami/`. Public headers are included as `<istar/...>`.

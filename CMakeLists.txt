@@ -19,13 +19,15 @@ endif()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core)
 
-# Header only: Istar::ByteReader is a handful of templates.
+# Header only: a handful of templates and short functions.
 add_library(istar-core INTERFACE)
 add_library(Istar::Core ALIAS istar-core)
 
 target_sources(istar-core INTERFACE FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src FILES
     src/istar/core/bytereader.h
     src/istar/core/byteunitconverter.h
+    src/istar/core/calendardifference.h
+    src/istar/core/writefile.h
 )
 # Concepts.
 target_compile_features(istar-core INTERFACE cxx_std_20)
@@ -50,7 +52,7 @@ if(ISTAR_COMMON_KIRIGAMI)
 
     target_include_directories(istar-kirigami PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(istar-kirigami PUBLIC Qt6::Gui KF6::CoreAddons PRIVATE Qt6::Quick Qt6::QuickControls2)
-    set_target_properties(istar-kirigami PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_target_properties(istar-kirigami PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC ON)
 
     # The session bus and the window manager's activation do not exist on Android.
     if(NOT ANDROID)
@@ -58,6 +60,8 @@ if(ISTAR_COMMON_KIRIGAMI)
         find_package(KF6WindowSystem 6.0 REQUIRED)
 
         target_sources(istar-kirigami PRIVATE
+            src/istar/kirigami/sessionbus.cpp
+            src/istar/kirigami/sessionbus.h
             src/istar/kirigami/taskprogress.cpp
             src/istar/kirigami/taskprogress.h
         )
