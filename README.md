@@ -10,8 +10,8 @@ every one of them.
 
 | Target | Needs | Holds |
 | --- | --- | --- |
-| `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early; `Istar::ByteUnitConverter`: sizes in decimal and binary units, as text and out of text |
-| `Istar::Kirigami` | Qt Gui/Quick/DBus, KF6 CoreAddons and WindowSystem | What the Kirigami applications set up alike: the Quick Controls style, Vulkan, raising the window on Wayland, the About data, the progress bar on the task in the panel |
+| `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early; `Istar::ByteUnitConverter`: sizes in decimal and binary units, as text and out of text; `Istar::CalendarDifference`: years to seconds between two moments; `Istar::writeFile()`: a whole file or none |
+| `Istar::Kirigami` | Qt Gui/Quick/DBus, KF6 CoreAddons and WindowSystem | What the Kirigami applications set up alike: the Quick Controls style, Vulkan, raising the window on Wayland, the About data, the progress bar on the task in the panel, running on in the tray, a property from the session bus |
 | `cmake/IstarProject.cmake` | CMake, ECM | `istar_git_version()` (the git height as third version number) and `istar_kde_defaults()` (ECM, KDE settings, C++26) |
 
 ## Using it
@@ -55,6 +55,7 @@ target_link_libraries(istar-example PRIVATE Istar::Kirigami)
 ```cpp
 #include <istar/kirigami/aboutdata.h>
 #include <istar/kirigami/application.h>
+#include <istar/kirigami/sessionbus.h>
 #include <istar/kirigami/taskprogress.h>
 
 Istar::Kirigami::setupQuickStyle();   // org.kde.desktop, org.kde.breeze on Android
@@ -71,6 +72,7 @@ KAboutData::setApplicationData(about);
 
 Istar::Kirigami::raiseWindow(window, token);                                   // not on Android
 Istar::Kirigami::publishTaskProgress(u"net.kurokyuu.istar-example"_s, 0.4, true);  // not on Android
+Istar::Kirigami::keepRunningInTray();  // not on Android; without a tray, closing the window quits
 ```
 
 ### `Istar::ByteReader`
@@ -110,6 +112,28 @@ const auto typed = ByteUnitConverter::parse(u"1,5 GB", QLocale()); // what a use
 
 A size is a `qint64` of bytes. `parse()` refuses what does not fit; the factories, `+` and `*` do not check for an
 overflow.
+
+### `Istar::CalendarDifference`
+
+```cpp
+#include <istar/core/calendardifference.h>
+
+if (const auto left = Istar::CalendarDifference::between(QDateTime::currentDateTime(), target); left && !left->past)
+{
+    // left->years, months, days, hours, minutes, seconds; the words are the application's to translate.
+}
+```
+
+### `Istar::writeFile()`
+
+```cpp
+#include <istar/core/writefile.h>
+
+if (const QString reason = Istar::writeFile(path, json); !reason.isEmpty())
+{
+    showError(i18n("Cannot write \"%1\": %2", path, reason)); // the file that was there is untouched
+}
+```
 
 ## Building on its own
 
