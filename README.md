@@ -12,6 +12,7 @@ every one of them.
 | --- | --- | --- |
 | `Istar::Core` | Qt 6.8 Core | `Istar::ByteReader`: little-endian values, texts and arrays out of a datagram or a file in memory, safe against data that ends too early; `Istar::ByteUnitConverter`: sizes in decimal and binary units, as text and out of text; `Istar::CalendarDifference`: years to seconds between two moments; `Istar::writeFile()`: a whole file or none |
 | `Istar::Kirigami` | Qt Gui/Quick/DBus, KF6 CoreAddons and WindowSystem | What the Kirigami applications set up alike: the Quick Controls style, Vulkan, raising the window on Wayland, the About data, the progress bar on the task in the panel, running on in the tray, a property from the session bus |
+| `Istar::Quick` | Qt Quick, KF6 Kirigami | The QML module `net.kurokyuu.istar`: `ConfirmDialog`, `FilterField`, `Contrast` |
 | `cmake/IstarProject.cmake` | CMake, ECM | `istar_git_version()` (the git height as third version number) and `istar_kde_defaults()` (ECM, KDE settings, C++26) |
 
 ## Using it
@@ -74,6 +75,40 @@ Istar::Kirigami::raiseWindow(window, token);                                   /
 Istar::Kirigami::publishTaskProgress(u"net.kurokyuu.istar-example"_s, 0.4, true);  // not on Android
 Istar::Kirigami::keepRunningInTray();  // not on Android; without a tray, closing the window quits
 ```
+
+### The QML module
+
+Comes with `ISTAR_COMMON_KIRIGAMI` as well. Linking `Istar::Quick` is all it takes, there is nothing to install:
+
+```cmake
+target_link_libraries(istar-example PRIVATE Istar::Kirigami Istar::Quick)
+```
+
+```qml
+import net.kurokyuu.istar
+
+// Only before something that cannot be undone. The verb is on the button, Cancel has the focus, the desktop decides on
+// the order of the two.
+ConfirmDialog {
+    title: i18n("Overwrite the profile \"%1\"?", name)
+    subtitle: i18n("The settings in it so far are lost.")
+    verb: i18n("Overwrite")
+    verbIcon: "document-save"
+    onAccepted: controller.overwrite(name)
+}
+
+// Ctrl+F reaches it, the first Escape empties it, Down asks for the list below.
+FilterField {
+    onListRequested: list.forceActiveFocus()
+}
+
+// Positive, neutral, negative and link colour are too weak for text on a light scheme: 4.5:1, whatever the scheme.
+QQC2.Label {
+    color: Contrast.readable(Kirigami.Theme.negativeTextColor, Kirigami.Theme.backgroundColor)
+}
+```
+
+The module has no texts of its own, so it needs no translation: what an application says comes from the application.
 
 ### `Istar::ByteReader`
 
