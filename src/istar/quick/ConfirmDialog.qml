@@ -26,6 +26,16 @@ Kirigami.PromptDialog {
         verbSymbol.target = verbText.target;
     }
 
+    // Qt can give a standard button its own word again: seen in gputaskman-qt, where the verb was "OK" once the window
+    // was up. The binding does not notice, since the verb itself did not change.
+    Connections {
+        target: verbText.target
+
+        function onTextChanged(): void {
+            verbText.target.text = dialog.verb;
+        }
+    }
+
     Binding {
         id: verbText
 

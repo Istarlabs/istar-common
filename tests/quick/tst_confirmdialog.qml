@@ -64,6 +64,14 @@ Item {
             dialog.verb = "Delete";
         }
 
+        // Qt sets the word of a standard button again on its own.
+        function test_theVerbComesBack(): void {
+            const button = dialog.standardButton(Kirigami.Dialog.Ok);
+
+            button.text = "OK";
+            compare(button.text, "Delete");
+        }
+
         function test_theVerbAccepts(): void {
             mouseClick(dialog.standardButton(Kirigami.Dialog.Ok));
 
