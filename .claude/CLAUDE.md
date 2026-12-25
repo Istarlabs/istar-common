@@ -23,5 +23,10 @@ Claude Code asks once per project whether these files outside the repository may
   `if(NOT TARGET Istar::Core)`, and the library must never assume it is the top-level project.
 - **What goes in: something Qt and KDE Frameworks do not already do, small and self-contained, with tests.** It
   does not need two users first. A second name for a Qt or KDE function stays out.
-- Namespaces follow the folders: `src/istar/core/` is `Istar`, a Kirigami part would be `Istar::Kirigami` in
-  `src/istar/kirigami/`. Public headers are included as `<istar/...>`.
+- Namespaces follow the folders: `src/istar/core/` is `Istar`, `src/istar/kirigami/` is `Istar::Kirigami`, `src/istar/quick/`
+  is `Istar::Quick`, the QML module `net.kurokyuu.istar`. Public headers are included as `<istar/...>`.
+- **The QML module has no texts of its own**: the application passes them, or they come from a standard button. How the parts
+  look and behave is in `~/dev/tools/devscripts/claude/kde-style.md`.
+- `cpp.py test` does not build: a changed QML file is in the test only after `cpp.py build`. To look at a part in the KDE style, run
+  `build/tests/quicktest -input FILE.qml` with `QT_QUICK_CONTROLS_STYLE=org.kde.desktop QT_QPA_PLATFORMTHEME=kde` and save
+  `grabImage()`.

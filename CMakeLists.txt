@@ -67,6 +67,11 @@ if(ISTAR_COMMON_KIRIGAMI)
         )
         target_link_libraries(istar-kirigami PUBLIC Qt6::DBus PRIVATE KF6::WindowSystem)
     endif()
+
+    # The QML module. Kirigami is only loaded at run time, but a program without it would open no window.
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Qml)
+    find_package(KF6Kirigami 6.0 REQUIRED)
+    add_subdirectory(src/istar/quick)
 endif()
 
 # The tests come with the library on its own, not when a project adds it with add_subdirectory().
