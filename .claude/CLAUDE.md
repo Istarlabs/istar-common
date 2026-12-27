@@ -12,6 +12,7 @@ Claude Code asks once per project whether these files outside the repository may
 
 @~/dev/tools/devscripts/claude/base.md
 @~/dev/tools/devscripts/claude/cpp.md
+@~/dev/tools/devscripts/claude/kde.md
 
 ## This project
 
